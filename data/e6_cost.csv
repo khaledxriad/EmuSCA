@@ -1,10 +1,13 @@
-config,w,cycles,overhead
-unprotected,1,20352,1.0
-shuffled,2,32640,1.604
-shuffled,4,37248,1.83
-shuffled,8,39552,1.943
-shuffled,16,40704,2.0
-masked,1,50176,2.465
-masked+shuffled,2,68608,3.371
-masked+shuffled,4,73216,3.597
-masked+shuffled,8,75520,3.711
+config,w,cycles,overhead,overhead_incl_public_ntt
+unprotected,1,27136,1.0,1.0
+shuffled,2,39424,1.453,1.29
+shuffled,4,44032,1.623,1.399
+shuffled,8,46336,1.708,1.453
+shuffled,16,47488,1.75,1.48
+masked,1,63744,2.349,1.864
+masked+shuffled (shared permutation),2,79104,2.915,2.227
+masked+shuffled (independent permutations),2,88320,3.255,2.444
+masked+shuffled (shared permutation),4,83712,3.085,2.335
+masked+shuffled (independent permutations),4,97536,3.594,2.662
+masked+shuffled (shared permutation),8,86016,3.17,2.39
+masked+shuffled (independent permutations),8,102144,3.764,2.77

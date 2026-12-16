@@ -29,6 +29,22 @@ for w in [1,2,4,8,16]:
     rows.append(['shuffle_fixed',w,rf,base/w]); rows.append(['shuffle_integrated',w,ri,base/np.sqrt(w)])
 # second-order lemma: rho2 vs sigma
 M,mu=L.second_order_table(3)
+def full_table3(beta=0.25):
+    S=L.center(np.arange(Q))[:,None]; U=L.center(np.arange(Q))[None,:]
+    x0,x1,x2,x3=L.fqmul_trace(S+0*U,U+0*S)
+    return (L.hw16(x3)+beta*L.hw16(x3^x2)).astype(np.float64)       # h(s,u) of the result point, [s_idx,u_idx]
+H3=full_table3(); a_tab=H3-H3.mean()                                  # a(x,u) = h - hbar
+Gt=np.fft.rfft(a_tab.T,axis=1); Mh=np.fft.irfft(Gt*Gt,n=Q,axis=1)/Q   # M_h[u,k] = E_x a(x,u) a(k-x,u)
+A2=a_tab**2; G2=np.fft.rfft(A2.T,axis=1); E_a2b2=np.fft.irfft(G2*G2,n=Q,axis=1)/Q   # E_x a(x,u)^2 a(k-x,u)^2
+va=float(a_tab.var())
+def corrected_rho2(sg):
+    """Exact rho_2 of the attacker with the Hamming-weight table M against the full leakage h = HW + beta HD.
+    Cov(C, M_pred) = Cov(M_h, M_pred) by the tower property; Var C = sg^4 + 2 sg^2 va + Var[A0 A1]."""
+    mh=Mh[:,s%Q]; mp=M[:,s%Q].astype(np.float64)
+    cov=float((mh*mp).mean()-mh.mean()*mp.mean())
+    varA=float(E_a2b2[:,s%Q].mean()-mh.mean()**2)
+    varC=sg**4+2*sg**2*va+varA
+    return cov/(mp.std()*np.sqrt(varC))
 Nn=400000
 u=L.center(rng.integers(0,Q,Nn)); uidx=E.residx(u)
 s0=L.center(rng.integers(0,Q,Nn)); s1=L.center(s-s0)
@@ -42,8 +58,11 @@ for sg in [1,2,4,8,16,32]:
     a=c0-c0.mean(); b=c1-c1.mean()
     varC=sg**4+sg**2*(a.var()+b.var())+ (a*a*b*b).mean()-((a*b).mean())**2
     sdm=Hm.std()
-    rows.append(['second_order',sg,emp,sdm/np.sqrt(varC)])
+    rows.append(['second_order',sg,emp,sdm/np.sqrt(varC),corrected_rho2(sg)])
 with open('../data/e5_validation.csv','w',newline='') as f:
-    w=csv.writer(f); w.writerow(['test','param','empirical','theory']); w.writerows(rows)
+    w=csv.writer(f); w.writerow(['test','param','empirical','theory','theory_corrected']); w.writerows(rows)
 print('V=',V,'rho0=',rho0)
+rows=[r if len(r)==5 else r+[r[3]] for r in rows]
+with open('../data/e5_validation.csv','w',newline='') as f:
+    w=csv.writer(f); w.writerow(['test','param','empirical','theory','theory_corrected']); w.writerows(rows)
 for r in rows: print(r)

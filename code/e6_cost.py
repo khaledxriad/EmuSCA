@@ -1,34 +1,40 @@
-import csv
-# Assumed Cortex-M4 instruction costs (cycles). RNG word = 32 random bits from an on-chip TRNG.
-LD=2; ST=2; ALU=1; MUL=1
-R=40                       # cycles to obtain one 32-bit random word (assumption)
-FQMUL=MUL+MUL+ALU+MUL+ALU  # smulbb, mul, sxth, mls/smlabb, asr
-BFLY=3*LD+FQMUL+2*ALU+2*ST # loads a,b,zeta; fqmul; add,sub; two stores
-NBFLY=896
-NTT=NBFLY*BFLY
-BM=4*LD+5*FQMUL+3*ALU+2*ST # one pair: 4 loads, 5 fqmul, 3 add/sub, 2 stores
-NBM=128
-BASEMUL=NBM*BM
-BASE=NTT+BASEMUL
-SPLIT=256*(R/2+LD+ALU*3+2*ST)   # draw s0 (two 16-bit values per word), reduce, s1=s-s0, store both
-RECOMB=256*(2*LD+2*ALU+ST)
-def shuf_cost(n_items, w):
-    if w<=1: return 0.0
-    groups=n_items/w
-    swap=(R/4+2*LD+2*ST)           # one random byte per Fisher-Yates swap
-    perm=groups*(w-1)*swap
-    indirection=n_items*3           # index load + address arithmetic per item
-    return perm+indirection
-rows=[]
-def add(name,w,cyc): rows.append([name,w,round(cyc),round(cyc/BASE,3)])
-add('unprotected',1,BASE)
-for w in (2,4,8,16):
-    add('shuffled',w,BASE+shuf_cost(NBFLY,w)+shuf_cost(NBM,w))
-add('masked',1,2*NTT+2*BASEMUL+SPLIT+RECOMB)
-for w in (2,4,8):
-    # both shares use the same permutation (generated once)
-    add('masked+shuffled',w,2*NTT+2*BASEMUL+SPLIT+RECOMB+shuf_cost(NBFLY,w)+shuf_cost(NBM,w)+(2*NBFLY+2*NBM)*3)
-with open('../data/e6_cost.csv','w',newline='') as f:
-    wr=csv.writer(f); wr.writerow(['config','w','cycles','overhead']); wr.writerows(rows)
-print('BFLY',BFLY,'NTT',NTT,'BM',BM,'BASEMUL',BASEMUL,'BASE',BASE,'SPLIT',SPLIT,'RECOMB',RECOMB)
-for r in rows: print(r)
+"""Analytical Cortex-M4 cycle model (revised). Scope: the operations of decapsulation that process the long-term secret,
+i.e. the base multiplication of the stored secret with the public operand and the inverse NTT of the product.
+The forward NTT of the public ciphertext operand is reported separately (it is not protected, and it is not duplicated by masking).
+Parameters: R = cycles for one 32-bit random word, f = scale of the compute kernels (f < 1 models optimized, packed assembly)."""
+import csv, itertools
+LD = 2; ST = 2; ALU = 1; MUL = 1
+FQMUL = 5                                   # smulbb, mul, sxth, mls/smlabb, asr
+BARRETT = 5
+def model(R=40.0, f=1.0):
+    BF_F = 3 * LD + FQMUL + 2 * ALU + 2 * ST                 # forward butterfly: 17
+    BF_I = 3 * LD + ALU + BARRETT + ALU + FQMUL + 2 * ST     # inverse butterfly: 22
+    NTT = 896 * BF_F * f                                     # public forward transform
+    INTT = (896 * BF_I + 256 * (LD + FQMUL + ST)) * f        # 19,712 + final scaling 2,304
+    BM = (4 * LD + 5 * FQMUL + 3 * ALU + 2 * ST); BASEMUL = 128 * BM * f
+    SPLIT = 256 * (R / 2 + LD + 3 * ALU + 2 * ST); RECOMB = 256 * (2 * LD + 2 * ALU + ST)
+    def perm(n, w):  return 0.0 if w <= 1 else (n / w) * (w - 1) * (R / 4 + 2 * LD + 2 * ST)
+    def indir(n, w): return 0.0 if w <= 1 else n * 3.0
+    base = BASEMUL + INTT
+    cfg = {}
+    cfg[('unprotected', 1)] = base
+    for w in (2, 4, 8, 16):
+        cfg[('shuffled', w)] = base + perm(896, w) + perm(128, w) + indir(896, w) + indir(128, w)
+    cfg[('masked', 1)] = 2 * base + SPLIT + RECOMB
+    for w in (2, 4, 8):
+        pe = perm(896, w) + perm(128, w); ind = indir(896, w) + indir(128, w)
+        cfg[('masked+shuffled (shared permutation)', w)] = 2 * base + SPLIT + RECOMB + pe + 2 * ind
+        cfg[('masked+shuffled (independent permutations)', w)] = 2 * base + SPLIT + RECOMB + 2 * pe + 2 * ind
+    return cfg, base, NTT
+if __name__ == '__main__':
+    cfg, base, NTT = model()
+    print('secret-path baseline', base, 'forward NTT of the public operand', NTT)
+    with open('../data/e6_cost.csv', 'w', newline='') as fo:
+        wr = csv.writer(fo); wr.writerow(['config', 'w', 'cycles', 'overhead', 'overhead_incl_public_ntt'])
+        for (name, w), c in cfg.items():
+            wr.writerow([name, w, round(c), round(c / base, 3), round((c + NTT) / (base + NTT), 3)]); print(name, w, round(c), round(c / base, 3), round((c + NTT) / (base + NTT), 3))
+    with open('../data/e6b_cost_sensitivity.csv', 'w', newline='') as fo:
+        wr = csv.writer(fo); wr.writerow(['R', 'f', 'config', 'w', 'overhead'])
+        for R, f in itertools.product((10, 40, 100, 200), (1.0, 0.6)):
+            cfg, base, NTT = model(R, f)
+            for (name, w), c in cfg.items(): wr.writerow([R, f, name, w, round(c / base, 3)])

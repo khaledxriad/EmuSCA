@@ -1,0 +1,3 @@
+maskshuf indep w 2 trials 60 time 75
+maskshuf indep w 4 trials 60 time 193
+maskshuf indep w 8 trials 60 time 457

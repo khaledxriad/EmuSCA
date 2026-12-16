@@ -1,0 +1,12 @@
+shuf sigma 2 w 1 trials 100 time 6
+shuf sigma 2 w 2 trials 100 time 10
+shuf sigma 2 w 4 trials 100 time 23
+shuf sigma 2 w 8 trials 100 time 91
+shuf sigma 2 w 16 trials 100 time 388
+shuf sigma 8 w 1 trials 100 time 41
+shuf sigma 8 w 2 trials 100 time 81
+shuf sigma 8 w 4 trials 100 time 203
+shuf sigma 8 w 8 trials 100 time 600
+maskshuf shared w 2 trials 60 time 118
+maskshuf shared w 4 trials 60 time 415
+maskshuf shared w 8 trials 60 time 733

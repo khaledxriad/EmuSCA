@@ -1,0 +1,5 @@
+success rate (up to sign) over 100 secrets; chance = 2/3329 = 0.0006007810153199159
+100 0.0 mean rank of the correct hypothesis 1651.92
+1000 0.0 mean rank of the correct hypothesis 1647.69
+5000 0.0 mean rank of the correct hypothesis 1748.79
+20000 0.0 mean rank of the correct hypothesis 1694.72

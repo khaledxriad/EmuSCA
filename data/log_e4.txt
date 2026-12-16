@@ -1,5 +1,5 @@
-unprotected maxT final 326.8006511307865 time 8
-shuffled8 maxT final 127.6605402498305 time 8
-masked maxT final 4.209912723286187 time 14
-masked_trans maxT final 74.16800226027615 time 17
-masked_trans_shuf8 maxT final 74.10915100953305 time 19
+unprotected maxT final 311.9343370353499 time 5
+shuffled8 maxT final 123.15874042308897 time 6
+masked maxT final 3.557044042439777 time 10
+masked_trans maxT final 71.28468906752464 time 11
+masked_trans_shuf8 maxT final 70.05501640866778 time 13

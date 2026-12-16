@@ -1,0 +1,10 @@
+unprot sigma 1 trials 100 time 3
+unprot sigma 2 trials 100 time 4
+unprot sigma 4 trials 100 time 7
+unprot sigma 8 trials 100 time 15
+unprot sigma 16 trials 100 time 27
+mask sigma 1 trials 100 time 63
+mask sigma 2 trials 100 time 108
+mask sigma 4 trials 100 time 445
+mask sigma 8 trials 100 time 924
+mask sigma 16 trials 40 time 577

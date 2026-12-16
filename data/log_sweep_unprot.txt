@@ -1,0 +1,5 @@
+unprot sigma 1 trials 100 time 3
+unprot sigma 2 trials 100 time 3
+unprot sigma 4 trials 100 time 7
+unprot sigma 8 trials 100 time 17
+unprot sigma 16 trials 100 time 32
