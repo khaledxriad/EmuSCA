@@ -1,0 +1,13 @@
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Scheme & Overhead & With public NTT & Scope & Evidence \\
+\midrule
+Ours, shuffled ($w{=}8$) & $1.71\times$ & $1.45\times$ & secret path & model \\
+Ours, masked & $2.35\times$ & $1.86\times$ & secret path & model \\
+Ours, masked + shuffled, shared ($w{=}8$) & $3.17\times$ & $2.39\times$ & secret path & model \\
+Bos et al.\ \cite{bos21}, masked & $3.5\times$ & -- & decapsulation & Cortex-M4F \\
+Ait Manssour et al.\ \cite{aitmanssour26} & $1.25\times$ & -- & decapsulation & Cortex-M4 \\
+Bitwise fine shuffling \cite{aitmanssour26} & $1.51\times$ & -- & decapsulation & Cortex-M4 \\
+Nagpal et al.\ \cite{nagpal25}, RNR & $1.63\times$ & -- & forward NTT only & Cortex-M4 \\
+\bottomrule
+\end{tabular}

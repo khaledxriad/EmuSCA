@@ -1,0 +1,18 @@
+\begin{tabular}{llccc}
+\toprule
+Configuration & $w$ & Overhead & Traces (90\%) & Gain \\
+\midrule
+Unprotected & -- & 1.00$\times$ & 12 & 1$\times$ \\
+Shuffled & 2 & 1.45$\times$ & 34 & 3$\times$ \\
+Shuffled & 4 & 1.62$\times$ & 75 & 6$\times$ \\
+Shuffled & 8 & 1.71$\times$ & 159 & 13$\times$ \\
+Shuffled & 16 & 1.75$\times$ & 349 & 29$\times$ \\
+Masked & -- & 2.35$\times$ & 2,184 & 182$\times$ \\
+Masked + shuffled, shared & 2 & 2.92$\times$ & 6,039 & 503$\times$ \\
+Masked + shuffled, indep. & 2 & 3.25$\times$ & 10,778 & 898$\times$ \\
+Masked + shuffled, shared & 4 & 3.08$\times$ & 8,409 & 701$\times$ \\
+Masked + shuffled, indep. & 4 & 3.59$\times$ & $>$40,000 & $>$3333$\times$ \\
+Masked + shuffled, shared & 8 & 3.17$\times$ & 20,897 & 1741$\times$ \\
+Masked + shuffled, indep. & 8 & 3.76$\times$ & 100,000 & 8333$\times$ \\
+\bottomrule
+\end{tabular}

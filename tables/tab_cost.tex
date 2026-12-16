@@ -1,0 +1,18 @@
+\begin{tabular}{llrcc}
+\toprule
+Configuration & $w$ & Cycles & Overhead & With public NTT \\
+\midrule
+unprotected & -- & 27,136 & 1.00$\times$ & 1.00$\times$ \\
+shuffled & 2 & 39,424 & 1.45$\times$ & 1.29$\times$ \\
+shuffled & 4 & 44,032 & 1.62$\times$ & 1.40$\times$ \\
+shuffled & 8 & 46,336 & 1.71$\times$ & 1.45$\times$ \\
+shuffled & 16 & 47,488 & 1.75$\times$ & 1.48$\times$ \\
+masked & -- & 63,744 & 2.35$\times$ & 1.86$\times$ \\
+masked+shuffled, shared & 2 & 79,104 & 2.92$\times$ & 2.23$\times$ \\
+masked+shuffled, indep. & 2 & 88,320 & 3.25$\times$ & 2.44$\times$ \\
+masked+shuffled, shared & 4 & 83,712 & 3.08$\times$ & 2.33$\times$ \\
+masked+shuffled, indep. & 4 & 97,536 & 3.59$\times$ & 2.66$\times$ \\
+masked+shuffled, shared & 8 & 86,016 & 3.17$\times$ & 2.39$\times$ \\
+masked+shuffled, indep. & 8 & 102,144 & 3.76$\times$ & 2.77$\times$ \\
+\bottomrule
+\end{tabular}
