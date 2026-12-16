@@ -37,6 +37,7 @@ All data in `data/` is produced by the scripts in `code/`; nothing is collected 
 | `data/e9_*.csv` | Theorem 1 inputs (rho_c, rho_g), the TVLA transition prediction, gamma sensitivity, and the Proposition 1 means. |
 | `data/e10_firstorder_masked.csv` | First-order CPA against masked code (sigma = 2). |
 | `data/log_*.txt` | Run logs, including run times of the sweeps. |
+| `tables/*.tex` | The 21 LaTeX tables of the article, generated from `data/` by `code/summarize.py` and `code/summarize2.py` (see Tables below). |
 
 ## Code Information
 
@@ -44,7 +45,7 @@ All data in `data/` is produced by the scripts in `code/`; nothing is collected 
 |---|---|
 | `code/lbsca.py`, `code/engine.py`, `code/ntt_emul.py` | Kyber arithmetic (signed Montgomery), leakage model (HW + 0.25 HD + Gaussian noise), CPA / second-order CPA / TVLA engines, and the 896-butterfly NTT emulator. |
 | `code/sweep.py` | Main sweeps with fine checkpoint grids; records strict and sign-tolerant success together and writes `data/raw/*.npz`. |
-| `code/stats_util.py`, `code/summarize.py`, `code/summarize2.py` | Isotonic 90% crossings, bootstrap intervals, and the summary CSVs. |
+| `code/stats_util.py`, `code/summarize.py`, `code/summarize2.py` | Isotonic 90% crossings, bootstrap intervals, the summary CSVs, and the LaTeX tables in `tables/`. |
 | `code/e1_unprotected.py` | Earlier experiment 1 (coarse grid; superseded by `sweep.py`, kept for closed-form checks). |
 | `code/e2_shuffle.py` | Experiment 2: shuffling, fixed-slot and window-integrating attackers. |
 | `code/e3_masked.py`, `code/e3c_masked_shuffled_s2.py` | Experiment 3: second-order attack on masked code, and masked plus shuffled. |
@@ -55,6 +56,35 @@ All data in `data/` is produced by the scripts in `code/`; nothing is collected 
 | `code/e9_theory_checks.py` | Theorem 1 inputs, TVLA transition prediction, gamma sensitivity, Proposition 1 means. |
 | `code/e10_firstorder_masked.py` | First-order CPA against masked code. |
 | `run_all.sh` | Runs the full pipeline in order. |
+
+## Tables
+
+`tables/` holds the 21 LaTeX tables of the article, one `tabular` environment per file (booktabs rules: `\toprule`, `\midrule`, `\bottomrule`). Include a table with `\input{tables/tab_mtd.tex}` inside a `table` float and load `booktabs` in the preamble. `tab_litover.tex` and `tab_littr.tex` contain `\cite{...}` keys, and `tab_val_noise.tex` uses `\ref{...}` labels (Lemma 1, Theorem 2), so these need the article's bibliography and labels.
+
+Conventions used in all tables: `N` and "traces" are per coefficient; the 90% crossing is the smallest trace count at which the isotonic success curve reaches 90%; values in square brackets are 95% percentile bootstrap intervals; `$>N$` means that 90% success was not reached within the largest simulated trace budget `N`; an upper bound of `$\infty$` means that the bootstrap interval is open at the top; `$\sigma$` is the standard deviation of the Gaussian noise; `$w$` is the shuffling window; overhead is the ratio of cycles to the unprotected secret path (27,136 cycles). Everything is emulated or modelled; no table reports a hardware measurement.
+
+| File | Content | Source |
+|---|---|---|
+| `tab_sr.tex` | Success rate of first-order CPA on unprotected code versus traces N and noise sigma = 1, 2, 4, 8, 16 | `summarize.py` |
+| `tab_mtd.tex` | Traces for 90% success versus sigma: unprotected (first order), masked (second order) exact and up to sign, and the exact / unprotected ratio | `summarize.py` |
+| `tab_sign.tex` | Exact versus up-to-sign success rate of the second-order attack on masked code at selected trace counts, sigma = 1 to 16 | `summarize.py` |
+| `tab_shuf.tex`, `tab_shuf8.tex` | Shuffling windows w = 1, 2, 4, 8, 16 at sigma = 2 (`tab_shuf`) and w = 1, 2, 4, 8 at sigma = 8 (`tab_shuf8`): fixed-slot versus window-integrating attacker, with ratios to the unshuffled base | `summarize.py` |
+| `tab_ms.tex`, `tab_ms_tol.tex` | Masked + shuffled at sigma = 2, w = 2, 4, 8: shared versus independent permutations, fixed-slot versus integrated attacker, exact coefficient (`tab_ms`) and up to sign (`tab_ms_tol`) | `summarize.py` |
+| `tab_tvla.tex`, `tab_layers.tex` | Forward NTT TVLA: maximum abs(t) versus traces per class (500 to 20,000) with pass/fail at 4.5, and per NTT layer, for unprotected, shuffled (w = 8), masked (ideal), masked + transition leakage, and masked + transition leakage + shuffled butterflies | `data/e4_tvla_vs_N.csv`, `data/e4_tvla_layers.csv` |
+| `tab_tvla_intt.tex`, `tab_tvla_intt_layers.tex` | The same TVLA applied to the inverse NTT, in total and per layer (with the scaling step) for unprotected, shuffled (w = 8) and masked (ideal) | `summarize2.py` |
+| `tab_cost.tex` | Analytical Cortex-M4 cycle counts and overhead of every configuration, with and without the forward NTT of the public operand | `summarize2.py` |
+| `tab_costsens.tex` | Sensitivity of the overhead to the random-word cost R = 10, 40, 100, 200 and the kernel scale f = 1.0, 0.6 | `summarize2.py` |
+| `tab_sc.tex` | Security-cost trade-off: overhead, traces for 90% success and the gain over unprotected code (integrated attacker, sigma = 2) | `summarize2.py` |
+| `tab_val_noise.tex`, `tab_val_shuffle.tex` | Numerical check of the closed forms: correlation under noise (Lemma 1, Theorem 2) and under shuffling (fixed-slot rho / w, integrated rho / sqrt(w)), simulated versus predicted | `data/e5_validation.csv` |
+| `tab_thm1.tex` | Theorem 1 bound (inputs rho_c and rho_g) versus the observed 90% crossing at the same point and from three points | `summarize2.py` |
+| `tab_tvlapred.tex`, `tab_gamma.tex` | TVLA transition-leakage prediction versus observed maximum abs(t) per class size, and the gamma sensitivity (gamma = 0.25, 0.5, 1.0) | `summarize2.py` |
+| `tab_litover.tex` | Cycle overhead compared with published countermeasures (secret path of our model versus reported decapsulation or NTT overheads on Cortex-M4/M4F) | `summarize2.py` |
+| `tab_littr.tex` | Traces needed in published attacks (Cortex-M4 measurements) versus our emulated attacks, by order of the attack | `summarize2.py` |
+
+Regenerating the tables: run `python3 summarize.py` and then `python3 summarize2.py` from inside `code/` (after the sweeps, or on the shipped `data/raw/*.npz`); both overwrite the files in `tables/`. `summarize.py` also writes `data/summary_mtd.csv`, which `summarize2.py` reads. `tab_tvla.tex`, `tab_layers.tex` and `tab_val_shuffle.tex` are typeset directly from the CSV files named above and are not rewritten by these two scripts.
+
+Two reading notes. First, the overhead columns model only the operations that process the stored secret (base multiplication and inverse NTT); "With public NTT" adds the forward NTT of the public operand. Second, rows of the literature tables that come from other papers are quoted from those papers and are not re-measured here; they use different devices and targets, so they are context and not a like-for-like comparison.
+
 
 ## Requirements
 
@@ -90,6 +120,7 @@ pip install -r requirements.txt
    python3 sweep.py unprot 100        # unprotected, first-order CPA
    python3 sweep.py mask16 40         # masked, sigma = 16
    python3 summarize.py               # recompute crossings and intervals from data/raw/*.npz
+   python3 summarize2.py              # rebuild the LaTeX tables in tables/ (run after summarize.py)
    ```
 
    Available configurations for `sweep.py`: `unprot`, `shuf2`, `shuf8`, `mask`, `mask16`, `maskshuf_shared`,
