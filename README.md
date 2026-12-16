@@ -16,7 +16,7 @@ Cortex-M4 cost model for the operations that process the stored secret in a deca
 inverse NTT; the forward NTT of the public operand is reported separately). Trace counts are per coefficient.
 Three success notions are used and always named: coefficient up to sign, exact coefficient, and full key.
 
-Repository: https://github.com/khaledxriad/EmuSCA | Zenodo archive: https://doi.org/10.5281/zenodo.24192867
+Repository: https://github.com/khaledxriad/EmuSCA | Zenodo archive: https://doi.org/10.5281/zenodo.24192866
 
 ## Dataset Information
 
@@ -128,7 +128,7 @@ Please cite the article and the archived software (see also `CITATION.cff`):
 > K. Riad, "EmuSCA: Emulated Side-Channel Evaluation of Masked and Shuffled Kyber on Arm Cortex-M,"
 > King Faisal University, 2026.
 
-> K. Riad, *EmuSCA* (software and data), Zenodo, 2026. https://doi.org/10.5281/zenodo.24192867
+> K. Riad, *EmuSCA* (software and data), Zenodo, 2026. https://doi.org/10.5281/zenodo.24192866
 
 ## License & Contribution Guidelines
 
