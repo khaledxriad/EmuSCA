@@ -5,6 +5,7 @@ type: software
 authors:
   - family-names: Riad
     given-names: Khaled
+    orcid: "https://orcid.org/0000-0002-8181-9573"
     email: kriad@kfu.edu.sa
     affiliation: "Computer Science Department, College of Computer Sciences & Information Technology, King Faisal University, Al-Ahsa, 31982, Saudi Arabia"
 license: MIT
